@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./src/generated/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  phone    String
+  address  String
+  country  String
+  avatar   String
+  level    Int    @default(0)
+
+  blogs    Blog[]
+  comments Comment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Blog {
+  id          Int     @id @default(autoincrement())
+  title       String
+  image       String
+  description String?
+  content     String?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  comments Comment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id Int @id @default(autoincrement())
+
+  content String
+  level   Int    @default(0)
+
+  blogId Int
+  userId Int
+
+  parentId Int?
+
+  parent  Comment?  @relation("CommentReply", fields: [parentId], references: [id])
+  replies Comment[] @relation("CommentReply")
+
+  blog Blog @relation(fields: [blogId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+
+  id_category Int
+  id_brand    Int
+  id_user     String @db.VarChar(191)
+
+  name String @db.VarChar(191)
+
+  // Lưu tên ảnh hoặc JSON string chứa tối đa 3 ảnh
+  image String @db.VarChar(191)
+
+  web_id String? @db.VarChar(191)
+
+  price Int
+
+  /// 0 = New
+  /// 1 = Sale
+  status Boolean @default(false)
+
+  sale Int? @default(0)
+
+  condition String? @db.VarChar(191)
+
+  detail String @db.Text
+
+  company_profile String @db.VarChar(191)
+
+  highlight Boolean @default(false)
+
+  active Boolean @default(false)
+
+  created_at DateTime? @default(now())
+  updated_at DateTime? @updatedAt
+
+  @@map("products")
+}
